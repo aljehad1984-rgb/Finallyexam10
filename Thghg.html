@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار الفيزياء التفاعلي الشامل | محبكم الأستاذ مصطفى سليم</title>
+<style>
+:root {
+--primary-color: #1e3d59;
+--secondary-color: #17b978;
+--danger-color: #ef4444;
+--bg-color: #f4f7f6;
+--text-color: #333;
+}
+
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+background-color: var(--bg-color);
+color: var(--text-color);
+margin: 0;
+padding: 0;
+overflow-x: hidden;
+}
+
+/* غلاف الصفحة الترحيبية */
+#welcome-page {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: linear-gradient(135deg, #1e3d59 0%, #111e2e 100%);
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+z-index: 99999;
+color: white;
+text-align: center;
+padding: 20px;
+box-sizing: border-box;
+}
+
+.welcome-badge {
+background-color: var(--secondary-color);
+color: white;
+padding: 8px 25px;
+border-radius: 50px;
+font-size: 1.1rem;
+font-weight: bold;
+margin-bottom: 20px;
+}
+
+.welcome-title {
+font-size: 2.8rem;
+margin: 10px 0;
+font-weight: 800;
+}
+
+.welcome-slogan {
+font-size: 1.5rem;
+color: #e2e8f0;
+margin-bottom: 40px;
+font-style: italic;
+border-bottom: 2px dashed rgba(255,255,255,0.2);
+padding-bottom: 15px;
+max-width: 500px;
+}
+
+.start-btn {
+background-color: var(--secondary-color);
+color: white;
+border: none;
+padding: 16px 45px;
+font-size: 1.3rem;
+font-weight: bold;
+border-radius: 8px;
+cursor: pointer;
+box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+transition: 0.2s;
+}
+
+.start-btn:hover {
+background-color: #149963;
+transform: translateY(-3px);
+}
+
+/* حاوية الامتحان الرئيسية */
+#exam-container {
+display: none;
+max-width: 850px;
+margin: 30px auto;
+padding: 20px;
+box-sizing: border-box;
+}
+
+.header {
+text-align: center;
+background-color: var(--primary-color);
+color: white;
+padding: 15px;
+border-radius: 8px;
+margin-bottom: 20px;
+}
+
+/* لوحة المقاييس والإحصائيات الحية */
+.stats-panel {
+display: flex;
+justify-content: space-around;
+background-color: white;
+padding: 12px;
+border-radius: 8px;
+margin-bottom: 20px;
+box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+font-weight: bold;
+font-size: 0.95rem;
+}
+
+.stat-item { display: flex; align-items: center; gap: 6px; }
+.stat-correct { color: var(--secondary-color); }
+.stat-wrong { color: var(--danger-color); }
+.stat-remaining { color: var(--primary-color); }
+
+.progress-bar-container {
+background-color: #e2e8f0;
+border-radius: 20px;
+height: 10px;
+margin-bottom: 25px;
+overflow: hidden;
+}
+
+.progress-bar {
+background-color: var(--secondary-color);
+height: 100%;
+width: 4%;
+transition: width 0.3s ease;
+}
+
+/* كروت الأسئلة */
+.question-card {
+background-color: white;
+border-radius: 8px;
+padding: 30px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+border-right: 6px solid var(--primary-color);
+display: none;
+}
+
+.question-card.active {
+display: block;
+}
+
+.question-number {
+font-size: 1rem;
+color: var(--primary-color);
+font-weight: bold;
+margin-bottom: 10px;
+}
+
+.question-text {
+font-size: 1.25rem;
+font-weight: bold;
+color: var(--primary-color);
+margin-bottom: 20px;
+line-height: 1.6;
+}
+
+.svg-container {
+display: flex;
+justify-content: center;
+align-items: center;
+margin: 20px auto;
+background-color: #ffffff;
+padding: 15px;
+border: 1px dashed #cbd5e1;
+border-radius: 6px;
+max-width: 100%;
+}
+
+.options-container {
+display: flex;
+flex-direction: column;
+gap: 12px;
+margin-top: 20px;
+}
+
+.option-box {
+background-color: #f8f9fa;
+border: 1px solid #e2e8f0;
+padding: 16px 20px;
+border-radius: 6px;
+font-size: 1.05rem;
+cursor: pointer;
+transition: all 0.2s ease;
+display: flex;
+align-items: center;
+}
+
+.option-box:hover {
+background-color: #f1f5f9;
+border-color: #cbd5e1;
+}
+
+/* تصاميم الحالات الصائبة والخاطئة */
+.option-box.correct {
+background-color: #d1fae5 !important;
+border-color: var(--secondary-color) !important;
+color: #065f46 !important;
+font-weight: bold;
+}
+
+.option-box.wrong {
+background-color: #fee2e2 !important;
+border-color: var(--danger-color) !important;
+color: #991b1b !important;
+}
+
+.option-box.disabled {
+pointer-events: none;
+}
+
+.option-prefix {
+font-weight: bold;
+color: var(--primary-color);
+margin-left: 12px;
+background: rgba(30, 61, 89, 0.1);
+width: 28px;
+height: 28px;
+display: flex;
+align-items: center;
+justify-content: center;
+border-radius: 50%;
+}
+
+/* صندوق التوضيح وتفسير الإجابة */
+.explanation-box {
+display: none;
+background-color: #eff6ff;
+border-left: 5px solid #2563eb;
+border-right: 5px solid #2563eb;
+padding: 15px;
+border-radius: 6px;
+margin-top: 20px;
+color: #1e40af;
+font-size: 1.05rem;
+line-height: 1.5;
+}
+
+.controls {
+display: flex;
+justify-content: flex-end;
+margin-top: 25px;
+}
+
+.nav-btn {
+padding: 12px 35px;
+font-size: 1.05rem;
+font-weight: bold;
+border-radius: 6px;
+border: none;
+cursor: pointer;
+}
+
+.next-btn { background-color: var(--primary-color); color: white; }
+.next-btn:disabled { background-color: #cbd5e1; color: #94a3b8; cursor: not-allowed; }
+
+#result-card {
+background-color: white;
+border-radius: 8px;
+padding: 40px;
+text-align: center;
+box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+display: none;
+}
+
+.score-text {
+font-size: 2.2rem;
+color: var(--primary-color);
+margin: 20px 0;
+font-weight: 800;
+}
+</style>
+</head>
+<body>
+
+<div id="welcome-page">
+<div class="welcome-badge">أهلاً بكم في فيزياء التوجيهي المتقدمة</div>
+<h1 class="welcome-title">محبكم الأستاذ مصطفى سليم</h1>
+<p class="welcome-slogan">"حتى تكون بالسليم .. خليك مع مصطفى سليم"</p>
+<button class="start-btn" onclick="openQuiz()">ابدأ الاختبار التفاعلي</button>
+</div>
+
+<div id="exam-container">
+<div class="header">
+<h2>بنك أسئلة الدرس الأول: المجال المغناطيسي وحركة الجسيمات</h2>
+<p>محبكم الأستاذ مصطفى سليم</p>
+</div>
+
+<div class="stats-panel">
+<div class="stat-item stat-correct">الإجابات الصحيحة: <span id="stat-c-count">0</span></div>
+<div class="stat-item stat-wrong">الإجابات الخاطئة: <span id="stat-w-count">0</span></div>
+<div class="stat-item stat-remaining">الأسئلة المتبقية: <span id="stat-r-count">25</span></div>
+</div>
+
+<div class="progress-bar-container">
+<div class="progress-bar" id="progress"></div>
+</div>
+
+<div id="quiz-area">
+
+<div class="question-card active" data-correct="0">
+<div class="question-number">السؤال 1 من 25</div>
+<div class="question-text">تُعرف وحدة قياس المجال المغناطيسي (التسلا T) في النظام الدولي للوحدات بأنها تساوي فيزيائياً:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> N / (A . m)</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> (N . m) / A</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> N . A . m</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> V / (A . m)</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: من قانون القوة المؤثرة في موصل (F = I L B)، نستنتج أن (B = F / I L)، وبالتالي الوحدة هي نيوتن لكل (أمبير في متر).</div>
+</div>
+
+<div class="question-card" data-correct="1">
+<div class="question-number">السؤال 2 من 25</div>
+<div class="question-text">القوة المغناطيسية المؤثرة في شحنة كهربائية تتحرك داخل مجال مغناطيسي منتظم تكون دائماً:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> موازية لمتجه السرعة دائماً</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> عمودية على المستوي الذي يحوي متجهي السرعة والمجال المغناطيسي</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> موازية لخطوط المجال المغناطيسي دائماً</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> في نفس اتجاه الحركة لزيادة مقدار السرعة الخطية</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: ناتج القوة المغناطيسية يتبع قاعدة كف اليد اليمنى، حيث تكون القوة دائماً عمودية على كل من متجه السرعة ومتجه المجال (أي عمودية على مستواهما).</div>
+</div>
+
+<div class="question-card" data-correct="2">
+<div class="question-number">السؤال 3 من 25</div>
+<div class="question-text">تتحرك شحنة كهربائية في مسار دائري داخل مجال مغناطيسي منتظم. الشغل الذي تبذله القوة المغناطيسية على هذه الشحنة يساوي:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> القيمة العظمى للشغل طوال الحركة</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> قيمة متغيرة تعتمد على زاوية الانحراف</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> صفراً دائماً؛ لأن القوة عمودية على الإزاحة</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> مساوياً تماماً لطاقة الحركة الابتدائية للجسيم</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: بما أن القوة المغناطيسية عمودية دائماً على اتجاه الحركة (الإزاحة اللحظية)، فإن جيب تمام الزاوية 90 يساوي صفراً، وبالتالي الشغل المبذول يساوي صفراً دائماً، وهذا يفسر ثبات الطاقة الحركية.</div>
+</div>
+
+<div class="question-card" data-correct="1">
+<div class="question-number">السؤال 4 من 25</div>
+<div class="question-text">عند دخول جسيم مشحون عمودياً على مجال مغناطيسي منتظم، فإن القوة المغناطيسية تعمل على تغيير:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> مقدار سرعة الجسيم وطاقته الحركية</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> اتجاه سرعة الجسيم فقط دون تغيير مقداره أو طاقته الحركية</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> كتلة الجسيم وشحنته النوعية</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> مقدار وزنه الظاهري في الفراغ</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: القوة المغناطيسية تعمل كقوة مركزية؛ تغير اتجاه الحركة فقط لتجبر الجسيم على اتخاذ مسار دائري، بينما يظل مقدار السرعة ثابتاً.</div>
+</div>
+
+<div class="question-card" data-correct="1">
+<div class="question-number">السؤال 5 من 25</div>
+<div class="question-text">تأمل الشكل الموضح لمحاور الإحداثيات. حدد اتجاه القوة المغناطيسية المؤثرة في إلكترون لحظة مروره بنقطة الأصل وسرعته باتجاه محور (+x) داخل مجال مغناطيسي يتجه نحو الخارج (+z):</div>
+<div class="svg-container">
+<svg width="360" height="220" viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+<g fill="#475569"><circle cx="50" cy="40" r="3"/><circle cx="120" cy="40" r="3"/><circle cx="190" cy="40" r="3"/><circle cx="260" cy="40" r="3"/><circle cx="330" cy="40" r="3"/><circle cx="50" cy="100" r="3"/><circle cx="120" cy="100" r="3"/><circle cx="190" cy="100" r="3"/><circle cx="260" cy="100" r="3"/><circle cx="330" cy="100" r="3"/></g>
+<text x="340" y="35" font-family="sans-serif" font-size="14" font-weight="bold" fill="#475569">B (+z)</text>
+<path d="M 150 150 L 300 150" stroke="#1e3d59" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="305" y="155" font-family="sans-serif" font-weight="bold">+x</text>
+<path d="M 150 150 L 150 30" stroke="#1e3d59" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="145" y="25" font-family="sans-serif" font-weight="bold">+y</text>
+<circle cx="210" cy="150" r="12" fill="#ef4444"/>
+<text x="204" y="154" fill="white" font-family="sans-serif" font-weight="bold" font-size="14">e⁻</text>
+<path d="M 222 150 L 270 150" stroke="#ef4444" stroke-width="3" marker-end="url(#red-arrow)"/>
+<text x="250" y="140" fill="#ef4444" font-family="sans-serif" font-weight="bold">v</text>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1e3d59"/></marker>
+<marker id="red-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ef4444"/></marker>
+</defs>
+</svg>
+</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> باتجاه محور (+y)</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> باتجاه محور (-y)</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> باتجاه محور (+z)</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> داخل في الصفحة (-z)</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: باستخدام قاعدة اليد اليمنى: الإبهام مع السرعة (+x)، الأصابع للخارج (+z)، فتخرج القوة من باطن الكف نحو (+y). وبما أن الجسيم إلكترون سالب، نعكس الاتجاه ليصبح لـ (-y).</div>
+</div>
+
+<div class="question-card" data-correct="1">
+<div class="question-number">السؤال 6 من 25</div>
+<div class="question-text">يتناسب نصف قطر المسار الدائري (r) لجسيم مشحون يتحرك عمودياً داخل مجال مغناطيسي منتظم:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> طردياً مع شحنة الجسيم ومقدار المجال</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> طردياً مع الزخم الخطي للجسيم وعكسياً مع الشحنة والمجال</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> عكسياً مع سرعة الجسيم وكتلته</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> طردياً مع مربع مقدار المجال المغناطيسي</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: العلاقة الرياضية لنصف القطر هي (r = mv / qB) حيث أن البسط يمثل الزخم الخطي، فالتناسب طردي مع البسط وعكسي مع المقام.</div>
+</div>
+
+<div class="question-card" data-correct="1">
+<div class="question-number">السؤال 7 من 25</div>
+<div class="question-text">إذا تضاعفت سرعة جسيم مشحون يدخل عمودياً على مجال مغناطيسي منتظم إلى الضعفين، فإن نصف قطر مساره الدائري:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> يقل إلى النصف</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> يتضاعف إلى مرتين (الضعف)</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> يزداد إلى أربعة أضعاف قيمته</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> يبقى ثابتاً ولا يتأثر بتغير السرعة</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: بما أن العلاقة خطية طردية بين نصف القطر والسرعة، فإن مضاعفة السرعة مرتين تؤدي لمضاعفة نصف القطر مرتين تلقائياً.</div>
+</div>
+
+<div class="question-card" data-correct="1">
+<div class="question-number">السؤال 8 من 25</div>
+<div class="question-text">الرمز الفيزيائي المستخدم للتعبير عن اتجاه مجال مغناطيسي منتظم يتجه عمودياً نحو داخل الصفحة (مبتعداً عن الناظر) هو:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> نقطة محاطة بدائرة (•)</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> إشارة كروس أو إكس (×)</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> سهم متصل متوجه لأعلى الصفحة</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> حلقات دائرية مركزية مائلة</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: الرمز (×) يعني الاتجاه نحو الداخل (المحور -z)، والرمز (•) يعني الاتجاه نحو الخارج (المحور +z).</div>
+</div>
+
+<div class="question-card" data-correct="0">
+<div class="question-number">السؤال 9 من 25</div>
+<div class="question-text">اعتماداً على الرسم المرفق لجهاز منتقي السرعات، ما الشرط الرياضي لعبور الجسيم المشحون في خط مستقيم دون انحراف؟</div>
+<div class="svg-container">
+<svg width="400" height="180" viewBox="0 0 450 200" xmlns="http://www.w3.org/2000/svg">
+<rect x="50" y="20" width="350" height="15" fill="#cbd5e1" stroke="#475569"/>
+<text x="60" y="32" fill="#b91c1c" font-weight="bold">+</text><text x="260" y="32" fill="#b91c1c" font-weight="bold">+</text>
+<rect x="50" y="140" width="350" height="15" fill="#cbd5e1" stroke="#475569"/>
+<text x="60" y="152" fill="#2563eb" font-weight="bold">-</text><text x="260" y="152" fill="#2563eb" font-weight="bold">-</text>
+<path d="M 120 40 L 120 130" stroke="#b91c1c" stroke-dasharray="4" marker-end="url(#electric-arrow)"/>
+<text x="130" y="60" fill="#b91c1c" font-weight="bold">E</text>
+<g fill="#1e3d59" font-family="sans-serif" font-size="14" font-weight="bold"><text x="80" y="75">×</text><text x="180" y="75">×</text></g>
+<path d="M 20 85 L 430 85" stroke="#16a34a" stroke-width="2" stroke-dasharray="5" marker-end="url(#green-arrow)"/>
+<circle cx="40" cy="85" r="10" fill="#16a34a"/>
+<text x="35" y="89" fill="white" font-size="12" font-weight="bold">+</text>
+<defs>
+<marker id="electric-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c"/></marker>
+<marker id="green-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a"/></marker>
+</defs>
+</svg>
+</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> أن تتساوى القوتان الكهربائية والمغناطيسية مقداراً وتتعاكسان اتجاهاً (v = E/B)</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> أن تكون القوة الكهربائية أكبر بكثير من المغناطيسية</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> تفوق القوة المغناطيسية لحساب مسار الانحناء الدائري للأسفل</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> تعامد السرعة مع الوزن لإلغاء مركبة القوى</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: لكي يمر الجسيم دون انحراف، يجب أن تكون المحصلة صفراً: القوة الكهربائية تساوي القوة المغناطيسية، ومنها السرعة تساوي المجال الكهربائي مقسوماً على المجال المغناطيسي.</div>
+</div>
+
+<div class="question-card" data-correct="1">
+<div class="question-number">السؤال 10 من 25</div>
+<div class="question-text">عند حركة جسيم مشحون في منطقة يتواجد فيها مجال كهربائي ومجال مغناطيسي متعامدان معاً (كما في منتقي السرعات)، فإن القوة المحصلة المؤثرة فيه هي:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> قوة أمبير الموصلة</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> المجموع المتجهي للقوة الكهربائية والقوة المغناطيسية</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> القوة المركزية الدائرية الخالصة دائماً</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> طاقة الربط النووية بين اللوحين</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: عندما يجتمع المجالين تؤثر في الجسيم قوتين معاً: قوة كهربائية وقوة مغناطيسية والمحصلة هي مجموعهما المتجهي (قوة لورنتز).</div>
+</div>
+
+<div class="question-card" data-correct="0">
+<div class="question-number">السؤال 11 من 25</div>
+<div class="question-text">يدخل بروتون وجسيم ألفا (يمتلك ضعف الشحنة وأربعة أضعاف الكتلة) إلى نفس المجال المغناطيسي بالسرعة نفسها وعمودياً، نسبة نصف قطر بروتون إلى نصف قطر ألفا تكون:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> 1 : 2</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> 2 : 1</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> 1 : 4</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> 1 : 1</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: نصف قطر ألفا يساوي (4 كتل مقسومة على 2 شحنة) مما يعطي ضعف نصف قطر البروتون. إذن النسبة بينهما هي 1 إلى 2.</div>
+</div>
+
+<div class="question-card" data-correct="0">
+<div class="question-number">السؤال 12 من 25</div>
+<div class="question-text">تأمل المسارات الموضحة في حيز مطياف الكتلة أدناه. ما التترتيب الفيزيائي الصحيح للجسيمات من حيث نسبة الكتلة إلى الشحنة (m/q) علماً بأنها دخلت بالسرعة نفسها وعمودياً؟</div>
+<div class="svg-container">
+<svg width="360" height="200" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+<rect x="40" y="10" width="320" height="170" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<path d="M 180 200 L 180 182" stroke="#334155" stroke-width="3"/>
+<path d="M 180 180 A 40 40 0 0 0 100 180" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="3"/>
+<text x="130" y="130" fill="#ef4444" font-weight="bold">(أ)</text>
+<path d="M 180 180 A 100 100 0 0 1 360 180" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="3"/>
+<text x="280" y="70" fill="#2563eb" font-weight="bold">(ج)</text>
+</svg>
+</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> الجسيم في المسار (ج) يمتلك النسبة الأكبر لامتلاكه أكبر نصف قطر انحناء</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> الجسيم في المسار (أ) يمتلك النسبة الأكبر لأن انحناءه أشد وكثافته أعلى</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> جميع المسارات متساوية تماماً في النسبة لثبات سرعة الدخول</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> المسار الأوسط يعبر عن شحنة سالبة منعدمة الكتلة</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: من علاقة نصف القطر، نلاحظ أنه يتناسب طردياً مع النسبة (m/q) عند ثبوت السرعة والمجال. المسار (ج) يمتلك نصف قطر أكبر، إذن هو النسبة الأكبر.</div>
+</div>
+
+<div class="question-card" data-correct="0">
+<div class="question-number">السؤال 13 من 25</div>
+<div class="question-text">يُستخدم جهاز مطياف الكتلة (Mass Spectrometer) في التطبيقات العلمية بشكل أساسي لـ:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> تحديد مكونات عينة من المواد وفصل الأيونات بناءً على نسبة كتلتها إلى شحنتها</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> قياس المقاومة الكهربائية الصرفة للمواد فائقة التوصيل</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> إنتاج تيار متردد عالي التردد والجهد الفعال</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> تسريع الإلكترونات لسرعة تقترب من سرعة الضوء في خط مستقيم</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: هذا هو التعريف والهدف الرئيسي المذكور بالمنهاج لجهاز مطياف الكتلة؛ حيث يفصل الجسيمات بناءً على اختلاف نصف قطر انحنائها تبعاً لاختلاف كتلها.</div>
+</div>
+
+<div class="question-card" data-correct="0">
+<div class="question-number">السؤال 14 من 25</div>
+<div class="question-text">الجهاز الذى يعتمد في عمله على تسريع الجسيمات المشحونة بواسطة فرق جهد كهربائي متناوب، والمحافظة على مسارها الدائري عبر مجال مغناطيسي هو:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> السيكلوترون (Cyclotron)</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> المولد الكهربائي ذو الفرشاة الكربونية</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> الكشاف الكهربائي الذهبي ثنائي اللوح</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> الجلفانوميتر الحساس ذو الملف المتحرك</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: السيكلوترون هو مسرع جسيمات يستخدم المجال الكهربائي لزيادة السرعة والمجال المغناطيسي لتدوير المسار.</div>
+</div>
+
+<div class="question-card" data-correct="0">
+<div class="question-number">السؤال 15 من 25</div>
+<div class="question-text">اعتماداً على الشكل أدناه، حلقة مستطيلة مساحتها 0.05 متر مربع موضوعة موازية لخطوط المجال المغناطيسي المنتظم B. ما القيمة العظمى لعزم الازدواج المؤثر فيها إذا مر بها تيار مقداره 4.0 أمبير وكان المجال 0.6 تسلا؟</div>
+<div class="svg-container">
+<svg width="360" height="150" viewBox="0 0 450 200" xmlns="http://www.w3.org/2000/svg">
+<rect x="20" y="40" width="80" height="120" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+<text x="45" y="110" font-weight="bold" fill="#b91c1c">N</text>
+<rect x="350" y="40" width="80" height="120" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+<text x="380" y="110" font-weight="bold" fill="#2563eb">S</text>
+<path d="M 105 100 L 340 100" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="140,70 310,70 280,150 110,150" fill="none" stroke="#1e3d59" stroke-width="3"/>
+</svg>
+</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> 0.12 N.m</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> 0.24 N.m</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> 0.012 N.m</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> صفر</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: قانون عزم الازدواج يعتمد على جيب الزاوية بين العمودي على المساحة والمجال. وبما أن مستوى الحلقة يوازي المجال، فإن الزاوية تكون 90 درجة، والناتج هو حاصل ضرب المؤثرات ويساوي 0.12 نيوتن في متر.</div>
+</div>
+
+<div class="question-card" data-correct="0">
+<div class="question-number">السؤال 16 من 25</div>
+<div class="question-text">تنشأ القوة المغناطيسية المؤثرة في موصل يسري فيه تيار كهربائي وموضوع داخل مجال مغناطيسي نتيجة لـ:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> مجموع القوى المغناطيسية المؤثرة في الشحنات المتحركة المكونة للتيار داخل الموصل</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> قوى التنافر الساكنة بين ذرات النحاس الثابتة والمجال الخارجي</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> تولد شحنات موجبة جديدة على السطح الخارجي للمادة الموصلة</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> انعدام طاقة الوضع الكهربائية للإلكترونات المقيدة</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: الموصل يحتوي على شحنات متحركة؛ فالمجال المغناطيسي يؤثر في كل شحنة متحركة على حدة، ومحصلة هذه القوى تظهر كقوة مغناطيسية على الموصل بأكمله.</div>
+</div>
+
+<div class="question-card" data-correct="1">
+<div class="question-number">السؤال 17 من 25</div>
+<div class="question-text">موصل مستقيم طوله يمر به تيار كهربائي موضوع في حيز مجال مغناطيسي منتظم. تكون القوة المغناطيسية المؤثرة فيه صفراً عندما تكون الزاوية بين اتجاه التيار واتجاه المجال مساوية لـ:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> 90 درجة</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> صفر أو 180 درجة (موازياً لخطوط المجال)</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> 45 درجة</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> 60 درجة دائماً</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: بما أن القانون يعتمد على جيب الزاوية، وجيب الزاوية صفر أو 180 يساوي صفراً، تنعدم القوة تماماً عندما يكون الموصل موازياً للمجال.</div>
+</div>
+
+<div class="question-card" data-correct="0">
+<div class="question-number">السؤال 18 من 25</div>
+<div class="question-text">يعتمد اتجاه القوة المغناطيسية المؤثرة في جسيم مشحون يتحرك داخل مجال مغناطيسي على عامليين رئيسيين:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> نوع شحنة الجسيم (موجبة أم سالبة) واتجاه حركة الجسيم بالنسبة للمجال</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> كتلة الجسيم الكلية وحجمه الخارجي فقط</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> درجة حرارة الوسط المحيط ونوع مادة المغناطيس المصنع</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> زمن بقاء الجسيم ساكناً في الفراغ</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: اتجاه الحركة والمجال يحددان الاتجاه المبدئي حسب قاعدة اليد اليمنى، ونوع الشحنة يحدد إن كنا سنبقي الاتجاه أو نعكسه (إذا كانت الشحنة سالبة كالإلكترون).</div>
+</div>
+
+<div class="question-card" data-correct="0">
+<div class="question-number">السؤال 19 من 25</div>
+<div class="question-text">يدخل جسيم مشحون بشحنة موجبة بسرعة عمودياً على مجال مغناطيسي منتظم يتجه نحو داخل الصفحة وهو يتحرك في المستوي الأفقي. اتجاه القوة المغناطيسية عند دخوله متحركاً نحو الشرق يكون نحو:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> الشمال (+y)</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> الجنوب (-y)</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> الغرب (-x)</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> خارج من الصفحة (+z)</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: الإبهام نحو الشرق، الأصابع لداخل الصفحة، القوة تخرج من باطن الكف للأعلى أي نحو الشمال. والشحنة موجبة فلا نعكس الاتجاه.</div>
+</div>
+
+<div class="question-card" data-correct="1">
+<div class="question-number">السؤال 20 من 25</div>
+<div class="question-text">العامل الذي لا يؤثر في مقدار نصف قطر المسار الدائري لجسيم مشحون يدخل عمودياً على مجال مغناطيسي منتظم هو:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> سرعة الجسيم الخطية</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> اتجاه القوة المغناطيسية بالنسبة للمحاور</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> كتلة الجسيم المشحون</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> مقدار المجال المغناطيسي المنتظم</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: العوامل المؤثرة هي الكتلة والسرعة والشحنة والمجال، أما اتجاه القوة فإنه يحدد اتجاه الدوران فقط ولا يؤثر في مقدار نصف القطر كمقياس عددي.</div>
+</div>
+
+<div class="question-card" data-correct="0">
+<div class="question-number">السؤال 21 من 25</div>
+<div class="question-text">إذا تحرك جسيم مشحون في حيز مجال مغناطيسي منتظم وكانت زاوية دخوله مائلة (ليست 90 وليست صفر)، فإن المسار الناتج للحركة يكون على شكل:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> مسار حلزوني (لولبي)</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> خط مستقيم تماماً بسرعة متسارعة</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> قطع مكافئ متماثل الأطراف</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> حركة بندولية اهتزازية</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: عند الدخول بزاوية مائلة، تتحلل السرعة لمركبتين: واحدة موازية للمجال (تجعله يسير للأمام) وواحدة عمودية (تدوره دائرياً)، فيندمج المساران ليصبح مساراً حلزونياً.</div>
+</div>
+
+<div class="question-card" data-correct="0">
+<div class="question-number">السؤال 22 من 25</div>
+<div class="question-text">عند حساب القوة المغناطيسية المؤثرة في موصل منحني يسري فيه تيار، فإن إزاحة الموصل المتجهة تصل دائماً بشكل مستقيم بين:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> نقطة بداية ونقطة نهاية الموصل المنحني داخل المجال</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> قطبي البطارية الخارجية دائماً دون النظر للمجال</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> مركز الملف الدائري ومحوره الأفقي الافتراضي</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> نقطة الأصل ومحور الصادات</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: في الموصلات المنحنية، يتم أخذ متجه الإزاحة المستقيم المستهدف مباشرة من نقطة البداية إلى نقطة النهاية للجزء الواقع داخل المجال المغناطيسي المنتظم.</div>
+</div>
+
+<div class="question-card" data-correct="1">
+<div class="question-number">السؤال 23 من 25</div>
+<div class="question-text">يتحرك بروتون في مسار دائري داخل مجال مغناطيسي منتظم. إذا تم زيادة مقدار المجال المغناطيسي إلى الضعف مع ثبات الزخم الخطي، فإن التردد الدائري للحركة:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> يقل إلى النصف</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> يزداد إلى الضعف</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> يظل ثابتاً ولا يتأثر بالمجال</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> ينعدم تماماً لتغير الأبعاد</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: التردد الزاوي والدائري يعتمد طردياً على المجال المغناطيسي حسب قانون التردد (w = qB / m)، فزيادة المجال للضعف تزيد التردد ومعدل الدورات للضعف حتماً.</div>
+</div>
+
+<div class="question-card" data-correct="0">
+<div class="question-number">السؤال 24 من 25</div>
+<div class="question-text">في مسرعات الجسيمات الدائرية، يقتصر دور المجال المغناطيسي المنتظم على توجيه الجسيمات في مسارات دائرية دون زيادة مقدار سرعتها؛ لأن القوة المغناطيسية:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> تكون دائماً عمودية على اتجاه السرعة وبالتالي لا تبذل شغلاً ولا تغير طاقته الحركية</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> أضعف بكثير من القوة الكهربائية الساكنة</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> تتلاشى كلياً عند الفجوات المفتوحة بالداخل</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> تعمل فقط على تثبيت المحاور دون تدوير</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: بما أن القوة المغناطيسية عمودية على متجه السرعة اللحظي، فإنها تؤثر على اتجاه حركة الجسيم المشحون فقط ولا تبذل شغلاً، وبالتالي لا تغير من طاقته الحركية.</div>
+</div>
+
+<div class="question-card" data-correct="1">
+<div class="question-number">السؤال 25 من 25</div>
+<div class="question-text">في جهاز منتقي السرعات، يتم التحكم في عبور جسيمات مشحونة محددة السرعة بخط مستقيم دون انحراف من خلال تمريرها في منطقة يتواجد فيها:</div>
+<div class="options-container">
+<div class="option-box" onclick="checkAnswer(this, 0)"><span class="option-prefix">أ</span> مجال مغناطيسي فقط دون أي تأثيرات أخرى</div>
+<div class="option-box" onclick="checkAnswer(this, 1)"><span class="option-prefix">ب</span> مجال كهربائي ومجال مغناطيسي متعامدان ومتزامنان معاً</div>
+<div class="option-box" onclick="checkAnswer(this, 2)"><span class="option-prefix">ج</span> وسط مادي عازل فائق الكثافة الحرارية</div>
+<div class="option-box" onclick="checkAnswer(this, 3)"><span class="option-prefix">د</span> تيار متردد نقي عالي التردد الرنيني</div>
+</div>
+<div class="explanation-box">💡 توضيح الأستاذ مصطفى سليم: جهاز منتقي السرعات يعتمد بالأساس على تعامد مجال كهربائي منتظم مع مجال مغناطيسي منتظم لإنتاج قوتين متساويتين ومتعاكستين للسرعة المطلوبة.</div>
+</div>
+
+</div>
+
+<div class="controls">
+<button class="nav-btn next-btn" id="next" onclick="moveQuestion(1)" disabled>التالي</button>
+</div>
+
+<div id="result-card">
+<h2>🎉 أحسنت! تم إكمال الاختبار بنجاح</h2>
+<div class="score-text" id="final-score">النتيجة: 0 / 25</div>
+<p>مبارك إتمام بنك الأسئلة المطور للدرس الأول بنجاح</p>
+<p style="font-weight: bold; margin-top: 20px; color: var(--primary-color); font-size: 1.3rem;">حتى تكون بالسليم .. خليك مع مصطفى سليم</p>
+</div>
+</div>
+
+<script>
+var currentIdx = 0;
+var maxQuestions = 25;
+var correctCount = 0;
+var wrongCount = 0;
+
+function openQuiz() {
+document.getElementById('welcome-page').style.display = 'none';
+document.getElementById('exam-container').style.display = 'block';
+updateStats();
+}
+
+function checkAnswer(selectedBox, optionIdx) {
+var card = document.querySelectorAll('.question-card')[currentIdx];
+var correctIdx = parseInt(card.getAttribute('data-correct'));
+var boxes = card.querySelectorAll('.option-box');
+
+if(card.classList.contains('answered')) return;
+card.classList.add('answered');
+
+boxes.forEach(function(box, index) {
+box.classList.add('disabled');
+if (index === correctIdx) {
+box.classList.add('correct');
+}
+});
+
+if (optionIdx === correctIdx) {
+selectedBox.classList.add('correct');
+correctCount++;
+} else {
+selectedBox.classList.add('wrong');
+wrongCount++;
+}
+
+var expBox = card.querySelector('.explanation-box');
+if(expBox) expBox.style.display = 'block';
+
+document.getElementById('next').disabled = false;
+updateStats();
+}
+
+function moveQuestion(step) {
+var items = document.querySelectorAll('.question-card');
+items[currentIdx].classList.remove('active');
+currentIdx += step;
+
+if (currentIdx >= maxQuestions) {
+document.getElementById('quiz-area').style.display = 'none';
+document.querySelector('.controls').style.display = 'none';
+document.querySelector('.stats-panel').style.display = 'none';
+document.getElementById('result-card').style.display = 'block';
+document.getElementById('progress').style.width = '100%';
+document.getElementById('final-score').innerText = "النتيجة النهائية: " + correctCount + " من " + maxQuestions;
+} else {
+items[currentIdx].classList.add('active');
+
+if(items[currentIdx].classList.contains('answered')) {
+document.getElementById('next').disabled = false;
+} else {
+document.getElementById('next').disabled = true;
+}
+
+if (currentIdx === maxQuestions - 1) {
+document.getElementById('next').innerText = 'إنهاء وعرض النتيجة';
+} else {
+document.getElementById('next').innerText = 'التالي';
+}
+updateStats();
+}
+}
+
+function updateStats() {
+var remaining = maxQuestions - (correctCount + wrongCount);
+document.getElementById('stat-c-count').innerText = correctCount;
+document.getElementById('stat-w-count').innerText = wrongCount;
+document.getElementById('stat-r-count').innerText = remaining;
+
+var percent = ((currentIdx + 1) / maxQuestions) * 100;
+document.getElementById('progress').style.width = percent + '%';
+}
+</script>
+</body>
+</html>
